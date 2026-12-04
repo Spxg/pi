@@ -145,8 +145,7 @@ function toProvider(value: unknown): string | undefined {
 
 /** Catalog entry for scripts. `headers` is dropped because models.json headers can carry credentials. */
 function toModelInfo(model: AnyModel): Record<string, unknown> {
-	const info: Record<string, unknown> = { ...model };
-	delete info.headers;
+	const { headers: _headers, ...info } = model;
 	return info;
 }
 

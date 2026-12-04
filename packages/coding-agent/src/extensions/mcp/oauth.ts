@@ -41,7 +41,7 @@ const REFRESH_LOCK_STALE_MS = 20_000;
 const REFRESH_LOCK_WAIT_MS = 25_000;
 const REFRESH_LOCK_RETRY_MS = 100;
 
-type StoredStates = Record<string, McpOAuthState>;
+type StoredStates = Partial<Record<string, McpOAuthState>>;
 
 function parseStates(content: string | undefined): StoredStates {
 	if (!content?.trim()) return {};
@@ -82,7 +82,7 @@ export class McpOAuthCredentialStore {
 					const states = parseStates(current);
 					if (states[key] || !states[legacyKey]) return { result: states[key] };
 					states[key] = states[legacyKey];
-					delete states[legacyKey];
+					states[legacyKey] = undefined;
 					return { result: states[key], next: serializeStates(states) };
 				}),
 			save: (state) =>
@@ -142,7 +142,7 @@ export class McpOAuthCredentialStore {
 			const states = parseStates(current);
 			const stored = key in states ? key : legacyKey in states ? legacyKey : undefined;
 			if (!stored) return { result: false };
-			delete states[stored];
+			states[stored] = undefined;
 			return { result: true, next: serializeStates(states) };
 		});
 	}

@@ -174,12 +174,10 @@ export function updateMcpServerConfig(
 		if (!isRecord(server)) throw new Error(`${path} does not define MCP server "${name}"`);
 		const keepDefaults = isMcpServerOverride(server);
 		if (patch.enabled !== undefined) {
-			if (patch.enabled && !keepDefaults) delete server.enabled;
-			else server.enabled = patch.enabled;
+			server.enabled = patch.enabled && !keepDefaults ? undefined : patch.enabled;
 		}
 		if (patch.exposure !== undefined) {
-			if (patch.exposure === "codemode" && !keepDefaults) delete server.exposure;
-			else server.exposure = patch.exposure;
+			server.exposure = patch.exposure === "codemode" && !keepDefaults ? undefined : patch.exposure;
 		}
 		return true;
 	});
@@ -207,7 +205,7 @@ export function removeMcpServerConfig(path: string, name: string): boolean {
 	let removed = false;
 	editMcpServers(path, (servers) => {
 		if (!servers || servers[name] === undefined) return false;
-		delete servers[name];
+		servers[name] = undefined;
 		removed = true;
 		return true;
 	});

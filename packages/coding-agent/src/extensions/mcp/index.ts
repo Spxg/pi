@@ -1178,7 +1178,10 @@ export function createMcpExtension(options: McpExtensionOptions = {}): Extension
 			const { sections } = event.systemPromptOptions;
 			const section = renderServersSection(servers);
 			if (section) sections[MCP_SERVERS_SECTION] = section;
-			else delete sections[MCP_SERVERS_SECTION];
+			else if (Object.hasOwn(sections, MCP_SERVERS_SECTION)) {
+				const { [MCP_SERVERS_SECTION]: _removed, ...remaining } = sections;
+				event.systemPromptOptions.sections = remaining;
+			}
 		});
 
 		// A tool that reaches other tools (`reachesTools`) waits for the servers it may reach, so their
