@@ -52,11 +52,11 @@ import {
 	type MutableModels,
 	normalizeContext,
 	type Provider,
-	type ProviderHeaders,
 	type ProviderRequestOptions,
 	type SimpleStreamOptions,
 	type StreamOptions,
 } from "@earendil-works/pi-ai";
+import { mergeProviderHeaders } from "@earendil-works/pi-ai/models";
 import * as builtinProviderCatalog from "@earendil-works/pi-ai/providers/all";
 import { personalizeOpenRouterCatalog } from "@earendil-works/pi-ai/providers/openrouter";
 import {
@@ -152,22 +152,6 @@ export class CredentialSynchronizationError extends Error {
 		this.operation = operation;
 		this.credential = credential;
 	}
-}
-
-function mergeHeaders(
-	base: ProviderHeaders | undefined,
-	override: ProviderHeaders | undefined,
-): ProviderHeaders | undefined {
-	if (!base && !override) return undefined;
-	const merged = { ...base };
-	for (const [name, value] of Object.entries(override ?? {})) {
-		const lowerName = name.toLowerCase();
-		for (const existingName of Object.keys(merged)) {
-			if (existingName.toLowerCase() === lowerName) delete merged[existingName];
-		}
-		merged[name] = value;
-	}
-	return merged;
 }
 
 /** Configured pi-ai Models collection used by coding-agent and SDK consumers. */
@@ -572,7 +556,7 @@ export class ModelRuntime implements Models {
 			...resolution,
 			auth: {
 				...resolution.auth,
-				headers: mergeHeaders(resolution.auth.headers, configuredHeaders),
+				headers: mergeProviderHeaders(resolution.auth.headers, configuredHeaders),
 			},
 		};
 	}
@@ -696,8 +680,8 @@ export class ModelRuntime implements Models {
 			"sessionId" in providerOptions && typeof providerOptions.sessionId === "string"
 				? providerOptions.sessionId
 				: undefined;
-		let headers = mergeHeaders(
-			mergeHeaders(getOpenCodeSessionHeaders(requestModel, sessionId), resolution.auth.headers),
+		let headers = mergeProviderHeaders(
+			mergeProviderHeaders(getOpenCodeSessionHeaders(requestModel, sessionId), resolution.auth.headers),
 			providerOptions.headers,
 		);
 		if (transformHeaders) headers = await transformHeaders(headers ?? {});

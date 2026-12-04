@@ -389,20 +389,21 @@ export interface CreateModelsOptions {
 	identity?: ClientIdentity;
 }
 
-function mergeHeaders(
+/** Merge provider header overrides case-insensitively, preserving their spelling and explicit null values. */
+export function mergeProviderHeaders(
 	base: ProviderHeaders | undefined,
 	override: ProviderHeaders | undefined,
 ): ProviderHeaders | undefined {
 	if (!base && !override) return undefined;
-	const merged = { ...base };
+	const merged = new Map(Object.entries(base ?? {}));
 	for (const [name, value] of Object.entries(override ?? {})) {
 		const lowerName = name.toLowerCase();
-		for (const existingName of Object.keys(merged)) {
-			if (existingName.toLowerCase() === lowerName) delete merged[existingName];
+		for (const existingName of merged.keys()) {
+			if (existingName.toLowerCase() === lowerName) merged.delete(existingName);
 		}
-		merged[name] = value;
+		merged.set(name, value);
 	}
-	return merged;
+	return Object.fromEntries(merged);
 }
 
 class ModelsImpl implements MutableModels {
@@ -795,7 +796,7 @@ class ModelsImpl implements MutableModels {
 			...result,
 			auth: {
 				...result.auth,
-				headers: mergeHeaders(result.auth.headers, providerOrModel.headers),
+				headers: mergeProviderHeaders(result.auth.headers, providerOrModel.headers),
 			},
 		};
 	}
@@ -907,8 +908,8 @@ class ModelsImpl implements MutableModels {
 		const requestModel: TModel = auth.baseUrl ? { ...model, baseUrl: auth.baseUrl } : model;
 		const sessionId =
 			options && "sessionId" in options && typeof options.sessionId === "string" ? options.sessionId : undefined;
-		let headers = mergeHeaders(
-			mergeHeaders(getOpenCodeSessionHeaders(requestModel, sessionId), auth.headers),
+		let headers = mergeProviderHeaders(
+			mergeProviderHeaders(getOpenCodeSessionHeaders(requestModel, sessionId), auth.headers),
 			options?.headers,
 		);
 		if (options?.transformHeaders) headers = await options.transformHeaders(headers ?? {});
