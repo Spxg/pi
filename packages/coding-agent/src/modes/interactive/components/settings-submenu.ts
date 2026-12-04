@@ -238,7 +238,8 @@ export class SteppedSubmenu extends Container {
 			},
 			() => {
 				if (stepIndex > 0) {
-					delete this.context[step.key];
+					const { [step.key]: _removed, ...previous } = this.context;
+					this.context = previous;
 					this.activeComponent = this.buildStep(stepIndex - 1);
 				} else {
 					this.onCancel();

@@ -1385,7 +1385,7 @@ export class AgentSession {
 
 		const targetRecord = target as unknown as Record<string, unknown>;
 		for (const key of Object.keys(targetRecord)) {
-			delete targetRecord[key];
+			if (!Reflect.deleteProperty(targetRecord, key)) throw new TypeError(`Cannot replace message field ${key}`);
 		}
 		Object.assign(targetRecord, replacement);
 	}

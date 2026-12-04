@@ -480,8 +480,7 @@ export class AuthStorage implements CredentialStore {
 	async delete(provider: string, options?: AuthOperationOptions): Promise<void> {
 		let latestData = this.readState.data;
 		await this.storage.withLockAsync(async (content) => {
-			const currentData = this.parseStorageData(content);
-			delete currentData[provider];
+			const { [provider]: _removed, ...currentData } = this.parseStorageData(content);
 			latestData = currentData;
 			return { result: undefined, next: JSON.stringify(currentData, null, 2) };
 		}, options);

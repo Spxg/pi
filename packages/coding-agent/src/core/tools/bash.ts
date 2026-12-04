@@ -230,12 +230,14 @@ function resolveSpawnContext(
 	exposeSessionEnvironment: boolean,
 	ctx: ExtensionContext | undefined,
 ): BashSpawnContext {
-	const env = { ...getShellEnv() };
-	delete env.PI_SESSION_ID;
-	delete env.PI_SESSION_FILE;
-	delete env.PI_PROVIDER;
-	delete env.PI_MODEL;
-	delete env.PI_REASONING_LEVEL;
+	const {
+		PI_SESSION_ID: _sessionId,
+		PI_SESSION_FILE: _sessionFile,
+		PI_PROVIDER: _provider,
+		PI_MODEL: _model,
+		PI_REASONING_LEVEL: _reasoningLevel,
+		...env
+	} = getShellEnv();
 	if (exposeSessionEnvironment && ctx) {
 		const model = ctx.model;
 		env.PI_SESSION_ID = ctx.sessionManager.getSessionId();

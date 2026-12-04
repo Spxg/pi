@@ -2453,12 +2453,7 @@ export class DefaultPackageManager implements PackageManager {
 		metadata: PathMetadata,
 	): boolean {
 		const manifest = readPiManifest(join(packageRoot, "package.json"));
-		const changelogPath = resolvePackageChangelogPath(packageRoot, manifest);
-		if (changelogPath) {
-			metadata.changelogPath = changelogPath;
-		} else {
-			delete metadata.changelogPath;
-		}
+		metadata.changelogPath = resolvePackageChangelogPath(packageRoot, manifest);
 
 		if (filter) {
 			for (const resourceType of RESOURCE_TYPES) {

@@ -56,7 +56,7 @@ export function migrateAuthToAuthJson(): string[] {
 						providers.push(provider);
 					}
 				}
-				delete settings.apiKeys;
+				settings.apiKeys = undefined;
 				writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
 			}
 		} catch {

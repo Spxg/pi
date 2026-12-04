@@ -230,8 +230,8 @@ function modelDisplayLabel(model: Model<any>): string {
 	return `${model.id} [${model.provider}]`;
 }
 
-function modelThinkingOverridesSummary(overrides: Record<string, ThinkingLevel>): string {
-	const count = Object.keys(overrides).length;
+function modelThinkingOverridesSummary(overrides: Partial<Record<string, ThinkingLevel>>): string {
+	const count = Object.values(overrides).filter((level) => level !== undefined).length;
 	if (count === 0) return "none";
 	return `${count} configured`;
 }
@@ -506,7 +506,7 @@ export class SettingsSelectorComponent extends Container {
 		const cycleThinkingKey = keyDisplayText("app.thinking.cycle");
 		let currentWarnings = { ...config.warnings };
 		let currentNotices = { ...config.notices };
-		const currentModelThinkingLevels = { ...config.modelThinkingLevels };
+		const currentModelThinkingLevels: Partial<Record<string, ThinkingLevel>> = { ...config.modelThinkingLevels };
 		const defaultModelByValue = new Map(
 			config.availableDefaultModels.map((model) => [modelSettingKey(model), model]),
 		);
@@ -734,7 +734,7 @@ export class SettingsSelectorComponent extends Container {
 							if (!model) return;
 							if (selections.level === CLEAR_OVERRIDE_VALUE) {
 								callbacks.onModelThinkingLevelRemove(model.provider, model.id);
-								delete currentModelThinkingLevels[selections.model];
+								currentModelThinkingLevels[selections.model] = undefined;
 							} else {
 								callbacks.onModelThinkingLevelChange(
 									model.provider,

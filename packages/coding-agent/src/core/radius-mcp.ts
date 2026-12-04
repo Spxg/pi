@@ -39,6 +39,6 @@ export function planRadiusMcpServer(
 			? { ...existing.config, auth: { provider: providerId } }
 			: { url: RADIUS_MCP_URL, auth: { provider: providerId } };
 	// `auth` replaces the MCP OAuth sign-in.
-	delete config.oauth;
+	config.oauth = undefined;
 	return { mcpPath: path.join(agentDir, "mcp.json"), name, config };
 }

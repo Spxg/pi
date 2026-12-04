@@ -242,7 +242,7 @@ export class ProjectTrustStore {
 			for (const { path, decision } of decisions) {
 				const key = normalizeCwd(path);
 				for (const existingKey of findTrustFileKeys(data, key)) {
-					delete data[existingKey];
+					data[existingKey] = undefined;
 				}
 				if (decision !== null) {
 					data[key] = decision;

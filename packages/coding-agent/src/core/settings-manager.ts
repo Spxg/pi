@@ -400,13 +400,13 @@ export class SettingsManager {
 		// Migrate queueMode -> steeringMode
 		if ("queueMode" in settings && !("steeringMode" in settings)) {
 			settings.steeringMode = settings.queueMode;
-			delete settings.queueMode;
+			settings.queueMode = undefined;
 		}
 
 		// Migrate legacy websockets boolean -> transport enum
 		if (!("transport" in settings) && typeof settings.websockets === "boolean") {
 			settings.transport = settings.websockets ? "websocket" : "sse";
-			delete settings.websockets;
+			settings.websockets = undefined;
 		}
 
 		// Migrate showCacheMissNotices -> notices.*; keys already set in notices win
@@ -421,7 +421,7 @@ export class SettingsManager {
 				...notices,
 			};
 		}
-		delete settings.showCacheMissNotices;
+		if (settings.showCacheMissNotices !== undefined) settings.showCacheMissNotices = undefined;
 
 		// Migrate old skills object format to new array format
 		if (
@@ -440,7 +440,7 @@ export class SettingsManager {
 			if (Array.isArray(skillsSettings.customDirectories) && skillsSettings.customDirectories.length > 0) {
 				settings.skills = skillsSettings.customDirectories;
 			} else {
-				delete settings.skills;
+				settings.skills = undefined;
 			}
 		}
 
@@ -465,7 +465,7 @@ export class SettingsManager {
 					maxRetryDelayMs: retrySettings.maxDelayMs,
 				};
 			}
-			delete retrySettings.maxDelayMs;
+			if (retrySettings.maxDelayMs !== undefined) retrySettings.maxDelayMs = undefined;
 		}
 
 		return settings as Settings;
@@ -815,10 +815,8 @@ export class SettingsManager {
 
 	removeModelThinkingLevel(provider: string, modelId: string): void {
 		if (!this.globalSettings.modelThinkingLevels) return;
-		delete this.globalSettings.modelThinkingLevels[`${provider}/${modelId}`];
-		if (Object.keys(this.globalSettings.modelThinkingLevels).length === 0) {
-			delete this.globalSettings.modelThinkingLevels;
-		}
+		const { [`${provider}/${modelId}`]: _removed, ...remaining } = this.globalSettings.modelThinkingLevels;
+		this.globalSettings.modelThinkingLevels = Object.keys(remaining).length > 0 ? remaining : undefined;
 		this.markModified("modelThinkingLevels");
 		this.save();
 	}

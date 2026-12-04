@@ -6,7 +6,7 @@ import { getFileRevision, normalizePath } from "../utils/paths.ts";
 import { stripBom } from "../utils/text.ts";
 import { type AuthStorageBackend, FileAuthStorageBackend } from "./auth-storage.ts";
 
-type StoredModels = Record<string, ModelsStoreEntry>;
+type StoredModels = Partial<Record<string, ModelsStoreEntry>>;
 
 type ModelsFileReload = {
 	controller: AbortController;
@@ -138,7 +138,7 @@ export class FileModelsStore implements ModelsStore {
 		let latest: StoredModels | undefined;
 		await this.storage.withLockAsync(async (content) => {
 			const current = this.parse(content);
-			delete current[providerId];
+			current[providerId] = undefined;
 			latest = current;
 			return { result: undefined, next: JSON.stringify(current, null, 2) };
 		}, options);
