@@ -130,6 +130,7 @@ export class Coercer {
 		if (patterns.length === 0 && additional === undefined && !isSchemaObject(schema.properties)) return value;
 		const required = new Set(Array.isArray(schema.required) ? schema.required : []);
 		let out: Record<string, unknown> | undefined;
+		let omitted: Set<PropertyKey> | undefined;
 		const set = (key: string, next: unknown) => {
 			if (next === (out ?? value)[key]) return;
 			out ??= { ...value };
@@ -140,7 +141,9 @@ export class Coercer {
 			const isRef = isSchemaObject(property) && typeof property.$ref === "string";
 			if (value[key] === null && !required.has(key) && !isRef && this.passes(property, b, null) === false) {
 				out ??= { ...value };
-				delete out[key];
+				out[key] = undefined;
+				omitted ??= new Set();
+				omitted.add(key);
 				continue;
 			}
 			set(key, this.dropOptionalNulls(value[key], property, b));
@@ -158,7 +161,14 @@ export class Coercer {
 				if (!matched && additional !== undefined) set(key, this.dropOptionalNulls(value[key], additional, b));
 			}
 		}
-		return out ?? value;
+		const result = out ?? value;
+		if (!omitted) return result;
+		// Property-count and dependency checks observe own keys. Keep unrelated undefined values and symbols.
+		return Object.fromEntries(
+			Reflect.ownKeys(result)
+				.filter((key) => !omitted.has(key))
+				.map((key) => [key, Reflect.get(result, key)]),
+		);
 	}
 
 	// ---------------------------------------------------------------------------------------------------------------
