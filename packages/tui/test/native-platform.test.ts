@@ -66,15 +66,15 @@ test("Linux loads X11 lazily and rechecks DISPLAY", { skip: !["arm64", "x64"].in
 	const previous = require.cache[modulePath];
 	t.after(() => {
 		Object.defineProperty(process, "platform", platform);
-		if (display === undefined) delete process.env.DISPLAY;
+		if (display === undefined) Reflect.deleteProperty(process.env, "DISPLAY");
 		else process.env.DISPLAY = display;
-		if (waylandDisplay === undefined) delete process.env.WAYLAND_DISPLAY;
+		if (waylandDisplay === undefined) Reflect.deleteProperty(process.env, "WAYLAND_DISPLAY");
 		else process.env.WAYLAND_DISPLAY = waylandDisplay;
 		if (previous) require.cache[modulePath] = previous;
-		else delete require.cache[modulePath];
+		else Reflect.deleteProperty(require.cache, modulePath);
 	});
 	Object.defineProperty(process, "platform", { value: "linux" });
-	delete process.env.DISPLAY;
+	Reflect.deleteProperty(process.env, "DISPLAY");
 	process.env.WAYLAND_DISPLAY = "wayland-0";
 	assert.equal(getNativeClipboard(), undefined); // Wayland paste uses wl-paste.
 	let available = false;
@@ -93,7 +93,7 @@ test("Linux loads X11 lazily and rechecks DISPLAY", { skip: !["arm64", "x64"].in
 	available = true;
 	assert.equal(await clipboard.getText(), "X11");
 	assert.equal(await clipboard.getImage(), null);
-	delete process.env.DISPLAY;
+	Reflect.deleteProperty(process.env, "DISPLAY");
 	assert.equal(getNativeClipboard(), undefined);
 	process.env.DISPLAY = ":1";
 	assert.equal(getNativeClipboard(), clipboard);

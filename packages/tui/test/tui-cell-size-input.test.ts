@@ -25,18 +25,18 @@ function withImageTerminal<T>(fn: () => T): T {
 	const prevGhosttyResourcesDir = process.env.GHOSTTY_RESOURCES_DIR;
 
 	process.env.TERM_PROGRAM = "ghostty";
-	delete process.env.TERM;
-	delete process.env.GHOSTTY_RESOURCES_DIR;
+	Reflect.deleteProperty(process.env, "TERM");
+	Reflect.deleteProperty(process.env, "GHOSTTY_RESOURCES_DIR");
 	resetCapabilitiesCache();
 
 	try {
 		return fn();
 	} finally {
-		if (prevTermProgram === undefined) delete process.env.TERM_PROGRAM;
+		if (prevTermProgram === undefined) Reflect.deleteProperty(process.env, "TERM_PROGRAM");
 		else process.env.TERM_PROGRAM = prevTermProgram;
-		if (prevTerm === undefined) delete process.env.TERM;
+		if (prevTerm === undefined) Reflect.deleteProperty(process.env, "TERM");
 		else process.env.TERM = prevTerm;
-		if (prevGhosttyResourcesDir === undefined) delete process.env.GHOSTTY_RESOURCES_DIR;
+		if (prevGhosttyResourcesDir === undefined) Reflect.deleteProperty(process.env, "GHOSTTY_RESOURCES_DIR");
 		else process.env.GHOSTTY_RESOURCES_DIR = prevGhosttyResourcesDir;
 		resetCapabilitiesCache();
 	}

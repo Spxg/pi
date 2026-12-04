@@ -87,7 +87,7 @@ async function withEnv<T>(updates: Record<string, string | undefined>, run: () =
 	for (const [key, value] of Object.entries(updates)) {
 		previousValues.set(key, process.env[key]);
 		if (value === undefined) {
-			delete process.env[key];
+			Reflect.deleteProperty(process.env, key);
 		} else {
 			process.env[key] = value;
 		}
@@ -98,7 +98,7 @@ async function withEnv<T>(updates: Record<string, string | undefined>, run: () =
 	} finally {
 		for (const [key, value] of previousValues) {
 			if (value === undefined) {
-				delete process.env[key];
+				Reflect.deleteProperty(process.env, key);
 			} else {
 				process.env[key] = value;
 			}
@@ -269,7 +269,7 @@ function overrideEnv(names: readonly string[], value: string): () => void {
 	}
 	return () => {
 		for (const [name, previousValue] of previousValues) {
-			if (previousValue === undefined) delete process.env[name];
+			if (previousValue === undefined) Reflect.deleteProperty(process.env, name);
 			else process.env[name] = previousValue;
 		}
 	};

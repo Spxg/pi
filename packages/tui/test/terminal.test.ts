@@ -247,12 +247,12 @@ describe("ProcessTerminal Kitty keyboard protocol negotiation", () => {
 
 		function withOverride(value: string | undefined, fn: () => void): void {
 			const previous = process.env.PI_PROGRAM_STATUS;
-			if (value === undefined) delete process.env.PI_PROGRAM_STATUS;
+			if (value === undefined) Reflect.deleteProperty(process.env, "PI_PROGRAM_STATUS");
 			else process.env.PI_PROGRAM_STATUS = value;
 			try {
 				fn();
 			} finally {
-				if (previous === undefined) delete process.env.PI_PROGRAM_STATUS;
+				if (previous === undefined) Reflect.deleteProperty(process.env, "PI_PROGRAM_STATUS");
 				else process.env.PI_PROGRAM_STATUS = previous;
 			}
 		}
@@ -451,12 +451,12 @@ describe("ProcessTerminal dimensions", () => {
 				Reflect.deleteProperty(process.stdout, "rows");
 			}
 			if (previousColumns === undefined) {
-				delete process.env.COLUMNS;
+				Reflect.deleteProperty(process.env, "COLUMNS");
 			} else {
 				process.env.COLUMNS = previousColumns;
 			}
 			if (previousLines === undefined) {
-				delete process.env.LINES;
+				Reflect.deleteProperty(process.env, "LINES");
 			} else {
 				process.env.LINES = previousLines;
 			}

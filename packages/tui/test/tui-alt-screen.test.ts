@@ -442,7 +442,7 @@ describe("TuiAltScreen", () => {
 		const environmentKeys = ["TMUX", "ZELLIJ", "STY", "TERM"] as const;
 		const previousEnvironment = new Map(environmentKeys.map((key) => [key, process.env[key]]));
 		try {
-			for (const key of environmentKeys) delete process.env[key];
+			for (const key of environmentKeys) Reflect.deleteProperty(process.env, key);
 			process.env.TERM = "xterm-256color";
 			const directTerminal = new RecordingTerminal();
 			const directTui = new TuiAltScreen(directTerminal);
@@ -462,7 +462,7 @@ describe("TuiAltScreen", () => {
 				{ name: "Screen TERM", environment: { TERM: "screen-256color" } },
 			];
 			for (const { name, environment } of multiplexers) {
-				for (const key of environmentKeys) delete process.env[key];
+				for (const key of environmentKeys) Reflect.deleteProperty(process.env, key);
 				for (const [key, value] of Object.entries(environment)) process.env[key] = value;
 				const terminal = new RecordingTerminal();
 				const tui = new TuiAltScreen(terminal);
@@ -479,7 +479,7 @@ describe("TuiAltScreen", () => {
 		} finally {
 			for (const key of environmentKeys) {
 				const value = previousEnvironment.get(key);
-				if (value === undefined) delete process.env[key];
+				if (value === undefined) Reflect.deleteProperty(process.env, key);
 				else process.env[key] = value;
 			}
 		}
@@ -498,7 +498,7 @@ describe("TuiAltScreen", () => {
 		});
 		try {
 			Object.defineProperty(process, "platform", { configurable: true, value: "win32" });
-			delete process.env.TERM_PROGRAM;
+			Reflect.deleteProperty(process.env, "TERM_PROGRAM");
 			tui.start();
 			terminal.sendInput("\x1b[<2;1;1M");
 			terminal.sendInput("\x1b[<2;1;1m");
@@ -513,13 +513,13 @@ describe("TuiAltScreen", () => {
 			assert.strictEqual(pasteCount, 1);
 
 			Object.defineProperty(process, "platform", { configurable: true, value: "linux" });
-			delete process.env.TERM_PROGRAM;
+			Reflect.deleteProperty(process.env, "TERM_PROGRAM");
 			terminal.sendInput("\x1b[<2;1;1M");
 			assert.strictEqual(pasteCount, 1);
 		} finally {
 			tui.stop();
 			Object.defineProperty(process, "platform", platformDescriptor);
-			if (termProgram === undefined) delete process.env.TERM_PROGRAM;
+			if (termProgram === undefined) Reflect.deleteProperty(process.env, "TERM_PROGRAM");
 			else process.env.TERM_PROGRAM = termProgram;
 		}
 	});
