@@ -19,7 +19,7 @@ function run(command, args, options) {
 
 function compile(project, entries, out) {
 	run("cargo", [
-		"run", "--release", "--example", "compile-project", "--", "--js-heap", "--node-entry",
+		"run", "--release", "--example", "compile-project", "--", "--node-entry",
 		"--tsconfig", project, "--out", out, ...entries.flatMap((file) => ["--entry", file]),
 	], { cwd: new URL("../../../tslim/", root) });
 }
