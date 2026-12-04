@@ -34,7 +34,8 @@ const PROGRAM_RESUME_TOKEN_ENV = "OSC7577_TOKEN";
  */
 export function takeProgramResumeToken(env: NodeJS.ProcessEnv = process.env): string | undefined {
 	const token = env[PROGRAM_RESUME_TOKEN_ENV];
-	delete env[PROGRAM_RESUME_TOKEN_ENV];
+	// Node stores an assignment of undefined to process.env as the string "undefined".
+	Reflect.deleteProperty(env, PROGRAM_RESUME_TOKEN_ENV);
 	return token || undefined;
 }
 
