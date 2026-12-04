@@ -211,24 +211,32 @@ function isStandaloneGraphemeRun(text: string): boolean {
  * is its own cluster, since no grapheme rule joins two standalone units. Only the stretches between
  * such units go through Intl.Segmenter; cutting there is safe because both cut edges are boundaries.
  */
-function* segmentGraphemes(text: string): Generator<string> {
+function segmentGraphemes(text: string): Iterable<string> {
 	const standalone = (index: number) =>
 		index < 0 || index >= text.length || isStandaloneGraphemeUnit(text.charCodeAt(index));
-	let complexStart = -1;
-	for (let i = 0; i < text.length; i++) {
-		if (standalone(i) && standalone(i - 1) && standalone(i + 1)) {
-			if (complexStart >= 0) {
-				for (const { segment } of graphemeSegmenter.segment(text.slice(complexStart, i))) yield segment;
-				complexStart = -1;
-			}
-			yield text[i]!;
-		} else if (complexStart < 0) {
-			complexStart = i;
-		}
-	}
-	if (complexStart >= 0) {
-		for (const { segment } of graphemeSegmenter.segment(text.slice(complexStart))) yield segment;
-	}
+	const isolated = (i: number) => standalone(i) && standalone(i - 1) && standalone(i + 1);
+	return {
+		[Symbol.iterator]() {
+			let index = 0;
+			let complex: Iterator<Intl.SegmentData> | undefined;
+			return {
+				next(): IteratorResult<string> {
+					for (;;) {
+						if (complex) {
+							const step = complex.next();
+							if (!step.done) return { value: step.value.segment, done: false };
+							complex = undefined;
+						}
+						if (index === text.length) return { value: undefined, done: true };
+						if (isolated(index)) return { value: text[index++]!, done: false };
+						const start = index++;
+						while (index < text.length && !isolated(index)) index++;
+						complex = graphemeSegmenter.segment(text.slice(start, index))[Symbol.iterator]();
+					}
+				},
+			};
+		},
+	};
 }
 
 /**
@@ -926,10 +934,6 @@ export function getActiveBackgroundAnsi(text: string): string {
 	return tracker.getActiveBackgroundCode();
 }
 
-function* graphemeSegments(text: string): Generator<string> {
-	for (const { segment } of graphemeSegmenter.segment(text)) yield segment;
-}
-
 /**
  * Split text into words while keeping ANSI codes attached.
  */
@@ -968,7 +972,7 @@ function splitIntoTokensWithAnsi(text: string): string[] {
 		const chunk = text.slice(i, end);
 		// Printable ASCII characters are single graphemes, so skip the segmenter for them.
 		const ascii = isPrintableAscii(chunk);
-		for (const segment of ascii ? chunk : graphemeSegments(chunk)) {
+		for (const segment of ascii ? chunk : graphemesOf(chunk)) {
 			const segmentIsSpace = segment === " ";
 			if (!ascii && !segmentIsSpace && cjkBreakRegex.test(segment)) {
 				flushCurrent();
