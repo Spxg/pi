@@ -704,8 +704,11 @@ export async function processResponsesStream<TApi extends Api>(
 		output.rawStopReason = incompleteReason ? `${status}.${incompleteReason}` : status;
 		const mappedStop = mapStopReason(status, incompleteReason);
 		output.stopReason = mappedStop.stopReason;
-		if (mappedStop.errorMessage === undefined) delete output.errorMessage;
-		else output.errorMessage = mappedStop.errorMessage;
+		if (mappedStop.errorMessage !== undefined) {
+			output.errorMessage = mappedStop.errorMessage;
+		} else if (Object.hasOwn(output, "errorMessage")) {
+			Reflect.deleteProperty(output, "errorMessage");
+		}
 		if (output.content.some((b) => b.type === "toolCall") && output.stopReason === "stop") {
 			output.stopReason = "toolUse";
 		}

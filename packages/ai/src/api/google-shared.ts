@@ -473,8 +473,8 @@ function rewriteConstAsEnum(schema: unknown, isNameMap = false): unknown {
 	if (!isNameMap && "const" in result && result.enum === undefined) {
 		const value = result.const;
 		if (typeof value === "string" || typeof value === "number") {
-			delete result.const;
-			result.enum = [value];
+			const { const: _literal, ...rest } = result;
+			return { ...rest, enum: [value] };
 		}
 	}
 	return result;

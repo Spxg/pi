@@ -440,7 +440,7 @@ function toMistralWireContentChunk(chunk: MistralContentChunk): Record<string, u
 function remapMistralProperty(record: Record<string, unknown>, source: string, target: string): void {
 	if (!(source in record)) return;
 	record[target] = record[source];
-	delete record[source];
+	record[source] = undefined;
 }
 
 function isMistralRecord(value: unknown): value is Record<string, unknown> {
