@@ -150,8 +150,7 @@ async function startBrowserStep(options: McpSignInOptions, stepUp: boolean): Pro
  */
 function stateForSignIn(stored: McpOAuthState, options: McpSignInOptions): McpOAuthState {
 	const { settings, redirectUrl } = options;
-	const next: McpOAuthState = { ...stored };
-	delete next.oauthState;
+	const next: McpOAuthState = { ...stored, oauthState: undefined };
 	// A registered client cannot use another redirect URI, and its tokens belong to it. `cimd` replaces a
 	// registered client; `auto` keeps it. A Client ID Metadata Document is not stored, so tokens without
 	// a stored client belong to the document.
@@ -162,9 +161,9 @@ function stateForSignIn(stored: McpOAuthState, options: McpSignInOptions): McpOA
 				registeredRedirectUrls(stored.clientInformation).includes(redirectUrl)
 			: offersClientMetadataDocument(settings, options.clientMetadataDocuments, redirectUrl));
 	if (!keepClient) {
-		delete next.clientInformation;
-		delete next.tokens;
-		delete next.tokensExpireAt;
+		next.clientInformation = undefined;
+		next.tokens = undefined;
+		next.tokensExpireAt = undefined;
 	}
 	return next;
 }

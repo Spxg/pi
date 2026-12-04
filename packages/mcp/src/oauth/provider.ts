@@ -104,12 +104,7 @@ export class McpOAuthProvider implements OAuthClientProvider {
 
 	async saveTokens(tokens: OAuthTokens): Promise<void> {
 		const expiresAt = tokens.expires_in === undefined ? undefined : Date.now() + tokens.expires_in * 1000;
-		await this.update((value) => {
-			const next: McpOAuthState = { ...value, tokens };
-			if (expiresAt === undefined) delete next.tokensExpireAt;
-			else next.tokensExpireAt = expiresAt;
-			return next;
-		});
+		await this.update((value) => ({ ...value, tokens, tokensExpireAt: expiresAt }));
 	}
 
 	async redirectToAuthorization(url: URL): Promise<void> {
@@ -129,14 +124,14 @@ export class McpOAuthProvider implements OAuthClientProvider {
 	async invalidateCredentials(kind: "all" | "client" | "tokens" | "verifier" | "discovery"): Promise<void> {
 		await this.update((value) => {
 			const next = { ...value };
-			if (kind === "all" || kind === "client") delete next.clientInformation;
+			if (kind === "all" || kind === "client") next.clientInformation = undefined;
 			if (kind === "all" || kind === "tokens") {
-				delete next.tokens;
-				delete next.tokensExpireAt;
+				next.tokens = undefined;
+				next.tokensExpireAt = undefined;
 			}
-			if (kind === "all" || kind === "verifier") delete next.codeVerifier;
-			if (kind === "all" || kind === "discovery") delete next.discovery;
-			if (kind === "all") delete next.oauthState;
+			if (kind === "all" || kind === "verifier") next.codeVerifier = undefined;
+			if (kind === "all" || kind === "discovery") next.discovery = undefined;
+			if (kind === "all") next.oauthState = undefined;
 			return next;
 		});
 	}
